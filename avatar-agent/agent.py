@@ -6,7 +6,6 @@ import os
 from dotenv import load_dotenv
 from livekit.agents import Agent, AgentSession, JobContext, WorkerOptions, cli
 from livekit.plugins import openai, synthesia
-from nvidia_tts import create_nvidia_magpie_tts
 
 load_dotenv()
 
@@ -16,7 +15,6 @@ REQUIRED_ENVIRONMENT = (
     "LIVEKIT_API_SECRET",
     "SYNTHESIA_API_KEY",
     "OPENROUTER_API_KEY",
-    "NVIDIA_API_KEY",
 )
 
 
@@ -35,16 +33,17 @@ async def entrypoint(ctx: JobContext):
     # OpenAI Realtime WebSocket endpoint used by the realtime model.
     session = AgentSession(
         llm=openai.LLM.with_openrouter(
-            model=os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini"),
+            model=os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free"),
             api_key=os.environ["OPENROUTER_API_KEY"],
         ),
-        # NVIDIA Magpie provides the speech audio that Synthesia lip-syncs.
-        tts=create_nvidia_magpie_tts(),
     )
+
+    # Enable audio output - Synthesia plugin will route audio for lip-sync
+    session.output.set_audio_enabled(True)
 
     # Attach the avatar BEFORE session.start() — order matters.
     avatar = synthesia.AvatarSession(
-        synthesia.AvatarConfig(avatar_ids=["7572faa9-15da-400d-8227-ef1ab8932523"]),  # Kenji
+        synthesia.AvatarConfig(avatar_ids=["4728db18-0091-42ea-87c4-ef2d6f3a9af7"]),  # Rex The Robot
     )
     await avatar.start(session, room=ctx.room)
 
