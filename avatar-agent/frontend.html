@@ -194,7 +194,7 @@
         // For now, this expects a token from a server endpoint
         async function getToken() {
             // Replace with your actual token endpoint
-            const response = await fetch('/api/token', {
+            const response = await fetch('https://joshua-ludolf-avatar-production.up.railway.app/api/token', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ 
