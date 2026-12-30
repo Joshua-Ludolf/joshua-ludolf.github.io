@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY pyproject.toml README.md ./
-COPY agent.py chat_api.py nvidia_tts.py production.py ./
+COPY agent.py chat_api.py production.py ./
 
 RUN pip install --no-cache-dir .
 

@@ -1,6 +1,9 @@
+"""HTTP API for the portfolio avatar chat and LiveKit room tokens."""
+
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from dotenv import load_dotenv
@@ -26,7 +29,10 @@ Portfolio facts:
 
 
 class ChatHandler(BaseHTTPRequestHandler):
+    """Serve avatar chat, health checks, and LiveKit token requests."""
+
     def _send(self, status, payload):
+        """Send a JSON HTTP response."""
         body = json.dumps(payload).encode("utf-8")
         self.send_response(status)
         self.send_header("Access-Control-Allow-Origin", os.getenv("AVATAR_CHAT_ORIGIN", "*"))
@@ -36,20 +42,23 @@ class ChatHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_OPTIONS(self):
+    def do_OPTIONS(self):  # pylint: disable=invalid-name
+        """Handle browser CORS preflight requests."""
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", os.getenv("AVATAR_CHAT_ORIGIN", "*"))
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
         self.end_headers()
 
-    def do_GET(self):
+    def do_GET(self):  # pylint: disable=invalid-name
+        """Handle health and not-found GET requests."""
         if self.path == "/health":
             self._send(200, {"status": "ok"})
             return
         self._send(404, {"error": "Not found"})
 
-    def do_POST(self):
+    def do_POST(self):  # pylint: disable=invalid-name
+        """Handle chat, token, and health POST requests."""
         if self.path == "/health":
             self._send(200, {"status": "ok"})
             return
@@ -93,11 +102,12 @@ class ChatHandler(BaseHTTPRequestHandler):
                 result = json.loads(response.read())
             reply = result["choices"][0]["message"]["content"].strip()
             self._send(200, {"reply": reply})
-        except Exception as error:
+        except (json.JSONDecodeError, KeyError, OSError, TypeError, URLError, ValueError) as error:
             print(f"Avatar chat error: {error}")
             self._send(502, {"error": "The avatar service is temporarily unavailable"})
 
     def _issue_token(self):
+        """Validate a room join request and issue a LiveKit access token."""
         try:
             length = int(self.headers.get("Content-Length", "0"))
             payload = json.loads(self.rfile.read(length))
@@ -112,15 +122,17 @@ class ChatHandler(BaseHTTPRequestHandler):
                 .with_identity(identity)
                 .with_grants(api.VideoGrants(room_join=True, room=room))
                 .with_room_config(
-                    api.RoomConfiguration(
-                        agents=[api.RoomAgentDispatch(agent_name="synthesia-avatar-agent")],
+                    api.RoomConfiguration(  # pylint: disable=no-member
+                        agents=[api.RoomAgentDispatch(  # pylint: disable=no-member
+                            agent_name="synthesia-avatar-agent"
+                        )],
                         sync_streams=True,
                     )
                 )
                 .to_jwt()
             )
             self._send(200, {"token": token, "url": os.environ["LIVEKIT_URL"]})
-        except Exception as error:
+        except (AttributeError, json.JSONDecodeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as error:
             print(f"LiveKit token error: {error}")
             self._send(500, {"error": "Unable to create a LiveKit token"})
 
