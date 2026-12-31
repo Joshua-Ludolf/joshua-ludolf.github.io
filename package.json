@@ -6,6 +6,13 @@
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "^11.16.0",
+      "onFail": "warn"
+    }
+  },
   "scripts": {
     "dev": "node scripts/dev-with-avatar.mjs",
     "dev:frontend": "vite",
@@ -20,6 +27,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.7",
+    "turbo": "2.11.17",
     "vite": "^8.4.4",
     "vite-plugin-vue-devtools": "^8.1.2"
   }
