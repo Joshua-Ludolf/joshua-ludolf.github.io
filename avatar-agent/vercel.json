@@ -13,11 +13,11 @@
     }
   ],
   "env": {
-    "LIVEKIT_URL": "@livekit_url",
-    "LIVEKIT_API_KEY": "@livekit_api_key",
-    "LIVEKIT_API_SECRET": "@livekit_api_secret",
-    "SYNTHESIA_API_KEY": "@synthesia_api_key",
-    "OPENROUTER_API_KEY": "@openrouter_api_key",
+    "LIVEKIT_URL": "@LIVEKIT_URL",
+    "LIVEKIT_API_KEY": "@LIVEKIT_API_KEY",
+    "LIVEKIT_API_SECRET": "@LIVEKIT_API_SECRET",
+    "SYNTHESIA_API_KEY": "@SYNTHESIA_API_KEY",
+    "OPENROUTER_API_KEY": "@OPENROUTER_API_KEY",
     "OPENROUTER_MODEL": "nvidia/nemotron-3.5-lightning:free"
   }
 }
