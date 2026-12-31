@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  avatar-agent:
+    build:
+      context: ./avatar-agent
+      dockerfile: Dockerfile
+    ports:
+      - "8787:8787"
+    environment:
+      - LIVEKIT_URL=wss://portfolio-kfkhut3e.livekit.cloud
+      - LIVEKIT_API_KEY=APIU5vdjDnhFUc6
+      - LIVEKIT_API_SECRET=4VoAe1BFpRIIwiebpWyrHesbVvtysuDnnZhKnhMXjLLB
+      - SYNTHESIA_API_KEY=fee5d7ab156f7d4e9c3ced8fbdf3f348
+      - OPENROUTER_API_KEY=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
+    volumes:
+      - ./avatar-agent:/app
+    restart: unless-stopped
